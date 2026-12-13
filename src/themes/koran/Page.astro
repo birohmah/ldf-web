@@ -1,0 +1,263 @@
+---
+// "Koran" theme (FSPI FISIP): a newspaper front page in newsprint, ink black, sky blue and
+// highlighter yellow, for the social and political sciences faculty. Intro: newspaper cut-outs
+// fly in and pile into a collage around the logo, then the headline is stamped on.
+import '@fontsource/anton/400.css';
+import '@fontsource/source-serif-4/400.css';
+import '@fontsource/source-serif-4/600.css';
+import '@fontsource/source-serif-4/400-italic.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import site from '@content/data/site.json';
+
+const deps = site.departemen as { abbr: string; name: string; description: string }[];
+const presidium = site.presidium as string[];
+const social = site.contact.social as { name: string; url: string }[];
+const year = new Date().getFullYear();
+const pad = (n: number) => String(n).padStart(2, '0');
+// cut-outs: final offset (vw/vh-ish px), rotation, where it flies in from, and a word on it
+const cuts = [
+  { x: -260, y: -120, r: -8, fx: -900, fy: -300, w: 'Dakwah', t: 'h' },
+  { x: 250, y: -130, r: 6, fx: 900, fy: -400, w: 'Ukhuwah', t: 'h' },
+  { x: -270, y: 120, r: 5, fx: -900, fy: 400, w: '', t: 'col' },
+  { x: 260, y: 130, r: -6, fx: 900, fy: 500, w: '', t: 'col' },
+  { x: -120, y: -190, r: 3, fx: -200, fy: -700, w: 'Kajian', t: 'tag' },
+  { x: 140, y: 200, r: -4, fx: 300, fy: 700, w: 'Ilmu', t: 'tag' },
+];
+---
+<div class="kr" data-kr>
+  <!-- intro: the collage -->
+  <div class="intro" data-intro role="presentation">
+    <div class="collage" aria-hidden="true">
+      {cuts.map((c, i) => (
+        <span class:list={['cut', `cut-${c.t}`]} style={`--x:${c.x}px;--y:${c.y}px;--r:${c.r}deg;--fx:${c.fx}px;--fy:${c.fy}px;--d:${0.1 + i * 0.12}s`}>
+          {c.w && <b>{c.w}</b>}<i></i><i></i><i></i>
+        </span>
+      ))}
+      <span class="cut cut-photo" style="--x:0px;--y:-10px;--r:-2deg;--fx:0px;--fy:-900px;--d:0.85s"><img src="/logo.png" alt="" /></span>
+    </div>
+    <p class="intro-title" aria-hidden="true"><span>{site.short}</span><small>{site.long}</small></p>
+    <button type="button" class="intro-skip" data-skip>Lewati intro</button>
+  </div>
+
+  <header class="nav">
+    <a class="brand" href="#beranda"><img src="/logo.png" alt="" /><span>{site.short}</span></a>
+    <nav aria-label="Navigasi">
+      <a href="#tentang">Tentang</a>
+      <a href="#struktur">Struktur</a>
+      <a href="#kontak">Kontak</a>
+    </nav>
+    <a class="home" href="https://birohmah.id">Birohmah ↗</a>
+  </header>
+
+  <main class="paper">
+    <!-- FRONT PAGE -->
+    <section class="front" id="beranda" aria-labelledby="h-title">
+      <p class="dateline mono"><span>Edisi {year}</span><span>{site.faculty} · {site.campus}</span><span>Lembaga Dakwah Fakultas</span></p>
+      <h1 class="masthead" id="h-title">{site.short}</h1>
+      <p class="kicker">{site.long}</p>
+      <div class="front-grid">
+        <figure class="photo">
+          <span class="photo-in"><img src="/logo.png" alt={`Logo ${site.short}`} /></span>
+          <figcaption>Lambang {site.short}, {site.faculty} {site.campus}.</figcaption>
+        </figure>
+        <div class="lead-story">
+          <h2 class="headline"><mark>Wadah pembinaan</mark> dan kegiatan keislaman mahasiswa {site.faculty.replace('Fakultas ', '')}</h2>
+          {site.tagline && <p class="deck">{site.tagline}</p>}
+          <p class="byline mono">Redaksi · {site.short}</p>
+          <div class="cta">
+            <a class="btn btn-solid" href="#struktur">Lihat struktur</a>
+            <a class="btn" href="#tentang">Tentang kami</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TENTANG -->
+    <section class="sec" id="tentang" aria-labelledby="t-title">
+      <p class="rubric">Profil</p>
+      <h2 id="t-title">Tentang {site.short}</h2>
+      <div class="columns">
+        <p class="lead"><span class="drop">{site.description.charAt(0)}</span>{site.description.slice(1)}</p>
+        {site.visi && <p><b>Visi.</b> {site.visi}</p>}
+        {site.misi.length > 0 && <div><b>Misi.</b><ol>{(site.misi as string[]).map((m) => <li>{m}</li>)}</ol></div>}
+      </div>
+      <a class="parent" href="https://birohmah.id">Bagian dari LDK Birohmah Universitas Lampung ↗</a>
+    </section>
+
+    <!-- STRUKTUR -->
+    <section class="sec" id="struktur" aria-labelledby="s-title">
+      <p class="rubric">Susunan redaksi</p>
+      <h2 id="s-title">Struktur organisasi</h2>
+      <div class="tree" data-tree>
+        <svg class="tree-lines" aria-hidden="true"></svg>
+        <div class="t-root" data-root>{presidium[0]}</div>
+        <p class="mono t-label">Presidium</p>
+        <ul class="t-row t-pres">
+          {presidium.slice(1).map((r) => <li class="pres" data-node>{r}</li>)}
+        </ul>
+        <p class="mono t-label">Bidang · {deps.length}</p>
+        <ol class="t-row deps">
+          {deps.map((d, i) => (
+            <li class="dep" data-node>
+              <span class="mono dep-no">Rubrik {pad(i + 1)}</span>
+              <b>{d.abbr}</b>
+              {d.name && <span class="dep-name">{d.name}</span>}
+              {d.description && <span class="dep-desc">{d.description}</span>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- KONTAK -->
+    <section class="sec" id="kontak" aria-labelledby="k-title">
+      <p class="rubric">Surat pembaca</p>
+      <h2 id="k-title">Hubungi kami</h2>
+      <dl class="contact-list">
+        <div><dt class="mono">Alamat</dt><dd>{site.contact.address}</dd></div>
+        {site.contact.whatsapp && <div><dt class="mono">WhatsApp</dt><dd><a href={site.contact.whatsapp} target="_blank" rel="noopener">Hubungi lewat WhatsApp</a></dd></div>}
+        {site.contact.email && <div><dt class="mono">Email</dt><dd><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></dd></div>}
+        {social.length > 0 && <div><dt class="mono">Media sosial</dt><dd class="social">{social.map((s) => <a href={s.url} target="_blank" rel="noopener">{s.name}</a>)}</dd></div>}
+      </dl>
+    </section>
+
+    <footer class="foot mono">
+      <span>© {year} {site.short} · {site.campus}</span>
+      <a href="https://birohmah.id">Birohmah Unila ↗</a>
+    </footer>
+  </main>
+</div>
+
+<style is:global>
+  .kr {
+    --paper: #f4f1ea; --paper-2: #e9e4d8; --ink: #141414; --ink-2: #3d3d3d; --ink-3: #6b6b6b; --sky: #00a3f5; --sky-d: #0077c2; --yellow: #ffe600; --line: #1414141f;
+    --f-head: 'Anton', 'Impact', sans-serif; --f-serif: 'Source Serif 4', Georgia, serif; --f-mono: 'IBM Plex Mono', Consolas, monospace;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    font-family: var(--f-serif); line-height: 1.6; color: var(--ink);
+  }
+  html { scroll-behavior: smooth; background: #f4f1ea; }
+  body { margin: 0; background: #f4f1ea; }
+  .kr * { box-sizing: border-box; }
+  .kr a { color: inherit; }
+  .kr h1, .kr h2, .kr h3 { margin: 0; font-weight: 400; }
+  .kr p { margin: 0; }
+  .kr :focus-visible { outline: 3px solid var(--sky); outline-offset: 3px; }
+  .mono { font-family: var(--f-mono); font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+  .kr mark { background: linear-gradient(transparent 55%, var(--yellow) 55% 92%, transparent 92%); color: inherit; padding: 0 2px; }
+
+  /* ---------- nav ---------- */
+  .nav { position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; gap: 24px; padding: 10px clamp(16px, 4vw, 48px); background: var(--ink); color: var(--paper); }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--f-head); font-size: 1.3rem; letter-spacing: 0.04em; }
+  .brand img { width: 30px; height: 30px; object-fit: contain; }
+  .nav nav { display: flex; gap: 22px; margin-left: auto; }
+  .nav nav a { font-family: var(--f-mono); font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; }
+  .nav nav a:hover { color: var(--yellow); }
+  .home { font-family: var(--f-mono); font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; padding: 6px 12px; background: var(--sky); color: #fff !important; }
+
+  /* ---------- front page ---------- */
+  .paper { max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
+  .front { padding: 90px 0 56px; border-bottom: 4px double var(--ink); }
+  .dateline { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding: 8px 0; border-top: 3px solid var(--ink); border-bottom: 1px solid var(--ink); color: var(--ink-2); }
+  .masthead { font-family: var(--f-head); font-size: clamp(4rem, 15vw, 11.5rem); line-height: 0.95; text-align: center; letter-spacing: 0.01em; padding: 18px 0 6px; }
+  .kicker { text-align: center; font-style: italic; font-size: clamp(1.2rem, 2.4vw, 1.7rem); padding-bottom: 16px; border-bottom: 1px solid var(--ink); }
+  .front-grid { display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 36px; margin-top: 30px; align-items: start; }
+  .photo { margin: 0; }
+  .photo-in { display: grid; place-items: center; aspect-ratio: 4 / 3; background: var(--sky); background-image: radial-gradient(rgb(255 255 255 / 0.18) 1.2px, transparent 1.4px); background-size: 7px 7px; border: 1px solid var(--ink); }
+  .photo-in img { width: 54%; aspect-ratio: 1; object-fit: contain; filter: drop-shadow(0 10px 14px rgb(0 0 0 / 0.3)); }
+  .photo figcaption { margin-top: 8px; font-size: 0.85rem; font-style: italic; color: var(--ink-2); }
+  .headline { font-family: var(--f-head); font-size: clamp(2.2rem, 4.6vw, 3.6rem); line-height: 1.05; text-transform: uppercase; }
+  .deck { margin-top: 14px; font-size: 1.2rem; font-style: italic; color: var(--ink-2); }
+  .byline { margin-top: 18px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  .btn { display: inline-flex; align-items: center; min-height: 46px; padding: 0 20px; text-decoration: none; font-family: var(--f-mono); font-size: 0.82rem; letter-spacing: 0.1em; text-transform: uppercase; border: 2px solid var(--ink); transition: background-color 0.2s, transform 0.2s var(--ease), box-shadow 0.2s; }
+  .btn:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--ink); }
+  .btn-solid { background: var(--yellow); }
+
+  /* ---------- sections ---------- */
+  .sec { padding: clamp(56px, 9vh, 90px) 0; border-bottom: 1px solid var(--ink); scroll-margin-top: 50px; }
+  .rubric { display: inline-block; padding: 3px 10px; background: var(--ink); color: var(--paper); font-family: var(--f-mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; }
+  .sec h2 { font-family: var(--f-head); font-size: clamp(2.4rem, 5.4vw, 4rem); line-height: 1; text-transform: uppercase; margin: 12px 0 24px; }
+  .columns { columns: 2 300px; column-gap: 36px; column-rule: 1px solid var(--line); font-size: 1.1rem; }
+  .columns > * { break-inside: avoid; margin-bottom: 14px; }
+  .drop { float: left; font-family: var(--f-head); font-size: 4.6em; line-height: 0.82; padding: 4px 10px 0 0; color: var(--sky-d); }
+  .columns ol { margin: 6px 0 0; padding-left: 20px; }
+  .parent { display: inline-block; margin-top: 18px; font-style: italic; text-decoration: none; background: linear-gradient(transparent 60%, var(--yellow) 60%); }
+
+  /* ---------- tree ---------- */
+  .tree { position: relative; display: grid; justify-items: center; }
+  .tree-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; fill: none; stroke: var(--ink); stroke-width: 1.6; }
+  .tree-lines .dot { fill: var(--sky); stroke: var(--ink); stroke-width: 1; }
+  .t-root, .pres, .dep { position: relative; z-index: 1; }
+  .t-root { padding: 12px 34px; background: var(--ink); color: var(--paper); font-family: var(--f-head); font-size: 1.6rem; letter-spacing: 0.03em; text-transform: uppercase; box-shadow: 6px 6px 0 var(--sky); }
+  .t-label { justify-self: start; margin-top: 24px; color: var(--ink); }
+  .t-row { list-style: none; margin: 30px 0 0; padding: 0; width: 100%; display: grid; gap: 44px 16px; }
+  .t-pres { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pres { display: grid; place-items: center; text-align: center; min-height: 60px; padding: 10px; border: 2px solid var(--ink); background: #fff; font-weight: 600; }
+  .deps { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .dep { display: grid; align-content: start; gap: 4px; min-height: 118px; padding: 14px 16px; background: #fff; border: 2px solid var(--ink); transition: transform 0.2s var(--ease), box-shadow 0.2s; }
+  .dep:hover { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--sky); }
+  .dep-no { color: var(--sky-d); }
+  .dep b { font-family: var(--f-head); font-weight: 400; font-size: 1.9rem; line-height: 1.05; text-transform: uppercase; }
+  .dep:nth-child(odd) b { background: linear-gradient(transparent 60%, var(--yellow) 60% 92%, transparent 92%); justify-self: start; }
+  .dep-name, .dep-desc { font-size: 0.92rem; color: var(--ink-2); }
+
+  /* ---------- contact ---------- */
+  .contact-list { margin: 0; max-width: 48rem; border-top: 3px solid var(--ink); }
+  .contact-list div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .contact-list dd { margin: 0; }
+  .social { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .contact-list a { text-decoration: none; background: linear-gradient(transparent 60%, var(--yellow) 60%); }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 22px 0 40px; color: var(--ink-2); }
+  .foot a { text-decoration: none; color: var(--sky-d); }
+
+  /* ---------- intro ---------- */
+  .intro { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; overflow: hidden; background: #f4f1ea; transition: opacity 0.7s var(--ease); }
+  .intro[hidden] { display: none; }
+  .intro.done { opacity: 0; pointer-events: none; }
+  .collage { position: relative; width: 0; height: 0; margin-bottom: 12vh; }
+  .cut { position: absolute; left: 0; top: 0; display: grid; align-content: start; gap: 8px; padding: 14px; background: #fbfaf5; border: 1px solid #14141433; box-shadow: 3px 5px 0 rgb(20 20 20 / 0.12);
+    translate: calc(var(--fx) - 50%) calc(var(--fy) - 50%); rotate: calc(var(--r) * 6); animation: fly 0.75s cubic-bezier(0.2, 0.9, 0.3, 1.1) var(--d) forwards; }
+  .cut i { display: block; height: 6px; background: #14141426; }
+  .cut i:nth-of-type(2) { width: 85%; } .cut i:nth-of-type(3) { width: 60%; }
+  .cut b { font-family: var(--f-head); font-weight: 400; font-size: 2rem; line-height: 1; text-transform: uppercase; color: #141414; }
+  .cut-h { width: 230px; }
+  .cut-col { width: 170px; height: 150px; background-image: repeating-linear-gradient(transparent 0 10px, #1414141f 10px 13px); background-color: #fbfaf5; }
+  .cut-col i { display: none; }
+  .cut-tag { padding: 6px 14px; background: #ffe600; }
+  .cut-tag i { display: none; }
+  .cut-tag b { font-size: 1.4rem; }
+  .cut-photo { padding: 18px; background: #00a3f5; background-image: radial-gradient(rgb(255 255 255 / 0.2) 1.2px, transparent 1.4px); background-size: 7px 7px; border: 2px solid #141414; z-index: 2; }
+  .cut-photo img { width: min(34vmin, 230px); aspect-ratio: 1; object-fit: contain; }
+  .intro-title { position: absolute; left: 50%; bottom: 8vh; translate: -50% 0; display: grid; justify-items: center; text-align: center; opacity: 0; scale: 1.6; animation: stamp 0.45s cubic-bezier(0.5, 0, 0.75, 0) 1.9s forwards; }
+  .intro-title span { font-family: var(--f-head); font-size: clamp(3rem, 10vw, 6rem); line-height: 1; color: #141414; padding: 0 12px; background: linear-gradient(transparent 58%, #ffe600 58% 92%, transparent 92%); }
+  .intro-title small { margin-top: 6px; font-family: var(--f-serif); font-style: italic; font-size: 1.2rem; color: #3d3d3d; }
+  .intro-skip { position: absolute; right: 24px; top: 24px; background: #141414; border: 0; color: #f4f1ea; font-family: var(--f-mono); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 14px; cursor: pointer; }
+  html.intro-on { overflow: hidden; }
+
+  @keyframes fly { to { translate: calc(var(--x) - 50%) calc(var(--y) - 50%); rotate: var(--r); } }
+  @keyframes stamp { to { opacity: 1; scale: 1; } }
+
+  @media (max-width: 799px) {
+    .nav nav { display: none; }
+    .home { margin-left: auto; }
+    .front { padding-top: 76px; }
+    .dateline span:last-child { display: none; }
+    .front-grid { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+    .t-pres, .deps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 10px; }
+    .pres { font-size: 0.9rem; }
+    .dep b { font-size: 1.5rem; }
+    .contact-list div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .cut-h { width: 150px; } .cut-h b { font-size: 1.4rem; }
+    .cut-col { width: 110px; height: 100px; }
+    .collage { scale: 0.7; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+
+<script>
+  import { mountTree } from '../../scripts/tree';
+  import { runIntro } from '../../scripts/intro';
+  const tree = document.querySelector<HTMLElement>('[data-tree]');
+  if (tree) mountTree(tree);
+  runIntro(4000);
+</script>

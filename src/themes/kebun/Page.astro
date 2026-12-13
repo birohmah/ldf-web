@@ -1,0 +1,270 @@
+---
+// "Kebun" theme (FOSI FP): a botanical field journal in leaf green, cream and earth brown, for
+// the agriculture faculty. Intro: a seed sprouts, grows leaves and blooms into the logo's flower.
+import '@fontsource/fraunces/600.css';
+import '@fontsource/fraunces/600-italic.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource-variable/hanken-grotesk';
+import site from '@content/data/site.json';
+
+const deps = site.departemen as { abbr: string; name: string; description: string }[];
+const presidium = site.presidium as string[];
+const social = site.contact.social as { name: string; url: string }[];
+const year = new Date().getFullYear();
+const pad = (n: number) => String(n).padStart(2, '0');
+const leaf = 'M0 0 C10 -12 30 -12 42 0 C30 12 10 12 0 0 Z';
+const petal = 'M0 0 C-16 -18 -14 -52 0 -64 C14 -52 16 -18 0 0 Z';
+---
+<div class="kb" data-kb>
+  <!-- intro: seed to flower -->
+  <div class="intro" data-intro role="presentation">
+    <svg class="intro-svg" aria-hidden="true" viewBox="-200 -210 400 400" preserveAspectRatio="xMidYMid meet">
+      <path class="soil" d="M-1200 150 Q-600 128 -200 146 Q-100 136 0 142 T200 148 Q600 136 1200 150 V900 H-1200 Z" />
+      <circle class="seed" cx="0" cy="146" r="7" />
+      <path class="stem" d="M0 146 C-6 100 10 60 2 20 S-4 -40 0 -60" pathLength="1" />
+      <path class="lf l1" d={leaf} transform="translate(2 90) rotate(-28)" />
+      <path class="lf l2" d={leaf} transform="translate(2 40) rotate(205)" />
+      <path class="lf l3" d={leaf} transform="translate(1 0) rotate(-20) scale(0.8)" />
+      <g class="bloom" transform="translate(0 -70)">
+        {[0, 72, 144, 216, 288].map((r, k) => <path class="petal" d={petal} transform={`rotate(${r})`} style={`--k:${k}`} />)}
+        <circle class="heart" r="16" />
+      </g>
+      <image class="badge" href="/logo.png" x="-95" y="-165" width="190" height="190" />
+    </svg>
+    <p class="intro-title" aria-hidden="true"><span>{site.short}</span><small>{site.long} · {site.faculty}</small></p>
+    <button type="button" class="intro-skip" data-skip>Lewati intro</button>
+  </div>
+
+  <header class="nav">
+    <a class="brand" href="#beranda"><img src="/logo.png" alt="" /><span>{site.short}</span></a>
+    <nav aria-label="Navigasi">
+      <a href="#tentang">Tentang</a>
+      <a href="#struktur">Struktur</a>
+      <a href="#kontak">Kontak</a>
+    </nav>
+    <a class="home" href="https://birohmah.id">Birohmah ↗</a>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero" id="beranda" aria-labelledby="h-title">
+      <svg class="vine v-l" viewBox="0 0 200 600" aria-hidden="true">
+        <path d="M30 600 C60 480 10 400 50 300 S40 120 90 0" />
+        {[[44, 470, -40], [30, 380, 200], [52, 290, -30], [48, 190, 210], [70, 90, -35]].map(([x, y, r]) => <path class="vl" d={leaf} transform={`translate(${x} ${y}) rotate(${r})`} />)}
+      </svg>
+      <div class="hero-text">
+        <p class="mono kicker">Lembaga Dakwah Fakultas · {site.campus}</p>
+        <h1 id="h-title">{site.short}</h1>
+        <p class="long">{site.long}</p>
+        <p class="fac">{site.faculty}</p>
+        {site.tagline && <p class="tagline">{site.tagline}</p>}
+        <div class="cta">
+          <a class="btn btn-solid" href="#struktur">Lihat struktur</a>
+          <a class="btn" href="#tentang">Tentang kami</a>
+        </div>
+      </div>
+      <figure class="hero-art" aria-hidden="true">
+        <span class="specimen"><img src="/logo.png" alt="" /></span>
+        <figcaption><i>Specimen</i> · {site.short}<br /><span class="mono">{site.faculty}</span></figcaption>
+      </figure>
+    </section>
+
+    <!-- TENTANG -->
+    <section class="sec" id="tentang" aria-labelledby="t-title">
+      <p class="mono sec-k">Catatan lapangan 01</p>
+      <h2 id="t-title">Tentang {site.short}</h2>
+      <p class="lead">{site.description}</p>
+      {(site.visi || site.misi.length > 0) && (
+        <div class="vm">
+          {site.visi && <div><h3>Visi</h3><p>{site.visi}</p></div>}
+          {site.misi.length > 0 && <div><h3>Misi</h3><ol>{(site.misi as string[]).map((m) => <li>{m}</li>)}</ol></div>}
+        </div>
+      )}
+      <a class="parent" href="https://birohmah.id">Bagian dari LDK Birohmah Universitas Lampung ↗</a>
+    </section>
+
+    <!-- STRUKTUR -->
+    <section class="sec" id="struktur" aria-labelledby="s-title">
+      <p class="mono sec-k">Catatan lapangan 02</p>
+      <h2 id="s-title">Struktur organisasi</h2>
+      <div class="tree" data-tree>
+        <svg class="tree-lines" aria-hidden="true"></svg>
+        <div class="t-root" data-root>{presidium[0]}</div>
+        <p class="mono t-label">Presidium</p>
+        <ul class="t-row t-pres">
+          {presidium.slice(1).map((r) => <li class="pres" data-node>{r}</li>)}
+        </ul>
+        <p class="mono t-label">Bidang · {deps.length}</p>
+        <ol class="t-row deps">
+          {deps.map((d, i) => (
+            <li class="dep" data-node>
+              <svg class="dep-leaf" viewBox="-2 -14 46 28" aria-hidden="true"><path d={leaf} /><path class="vein" d="M2 0 H38" /></svg>
+              <span class="mono dep-no">Bidang {pad(i + 1)}</span>
+              <b>{d.abbr}</b>
+              {d.name && <span class="dep-name">{d.name}</span>}
+              {d.description && <span class="dep-desc">{d.description}</span>}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+
+    <!-- KONTAK -->
+    <section class="sec" id="kontak" aria-labelledby="k-title">
+      <p class="mono sec-k">Catatan lapangan 03</p>
+      <h2 id="k-title">Hubungi kami</h2>
+      <dl class="contact-list">
+        <div><dt class="mono">Alamat</dt><dd>{site.contact.address}</dd></div>
+        {site.contact.whatsapp && <div><dt class="mono">WhatsApp</dt><dd><a href={site.contact.whatsapp} target="_blank" rel="noopener">Hubungi lewat WhatsApp</a></dd></div>}
+        {site.contact.email && <div><dt class="mono">Email</dt><dd><a href={`mailto:${site.contact.email}`}>{site.contact.email}</a></dd></div>}
+        {social.length > 0 && <div><dt class="mono">Media sosial</dt><dd class="social">{social.map((s) => <a href={s.url} target="_blank" rel="noopener">{s.name}</a>)}</dd></div>}
+      </dl>
+    </section>
+
+    <footer class="foot">
+      <span>© {year} {site.short} · {site.faculty} {site.campus}</span>
+      <a href="https://birohmah.id">Birohmah Unila ↗</a>
+    </footer>
+  </main>
+</div>
+
+<style is:global>
+  .kb {
+    --leaf: #2f8f4e; --leaf-d: #1d6b38; --leaf-dd: #134a27; --sprout: #8cc96a; --sage: #e3efd9; --cream: #f7f3e6; --cream-2: #ede6d0;
+    --earth: #3a2f2a; --earth-2: #6b5a4c; --ink: #1f2a1f; --ink-2: #4b5a4a; --line: #ddd5bd;
+    --f-head: 'Fraunces', Georgia, serif; --f-mono: 'IBM Plex Mono', Consolas, monospace; --f-body: 'Hanken Grotesk Variable', 'Segoe UI', sans-serif;
+    --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    font-family: var(--f-body); line-height: 1.6; color: var(--ink);
+  }
+  html { scroll-behavior: smooth; background: #f7f3e6; }
+  body { margin: 0; background: radial-gradient(80% 50% at 100% 0%, rgb(140 201 106 / 0.18), transparent 60%), #f7f3e6; }
+  .kb * { box-sizing: border-box; }
+  .kb a { color: inherit; }
+  .kb h1, .kb h2, .kb h3 { font-family: var(--f-head); font-weight: 600; margin: 0; }
+  .kb p { margin: 0; }
+  .kb :focus-visible { outline: 2px solid var(--leaf); outline-offset: 3px; }
+  .mono { font-family: var(--f-mono); font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--earth-2); }
+
+  /* ---------- nav ---------- */
+  .nav { position: fixed; z-index: 20; inset: 0 0 auto; display: flex; align-items: center; gap: 24px; padding: 12px clamp(16px, 4vw, 48px); background: rgb(247 243 230 / 0.9); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; font-family: var(--f-head); font-size: 1.2rem; color: var(--leaf-dd) !important; }
+  .brand img { width: 34px; height: 34px; object-fit: contain; }
+  .nav nav { display: flex; gap: 24px; margin-left: auto; }
+  .nav nav a { text-decoration: none; font-weight: 600; color: var(--ink-2); }
+  .nav nav a:hover { color: var(--leaf); }
+  .home { text-decoration: none; font-weight: 600; padding: 7px 16px; border-radius: 999px; background: var(--leaf); color: #fff !important; }
+  .home:hover { background: var(--leaf-d); }
+
+  /* ---------- hero ---------- */
+  .hero { position: relative; max-width: 1180px; min-height: 100svh; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); align-items: center; gap: 40px; padding: 100px clamp(16px, 4vw, 48px) 60px; }
+  .hero-text { position: relative; z-index: 1; }
+  .vine { position: absolute; left: -150px; top: 60px; height: 88%; width: auto; fill: none; stroke: var(--leaf); stroke-width: 2; opacity: 0.35; pointer-events: none; }
+  .vine .vl { fill: var(--sprout); stroke: var(--leaf-d); stroke-width: 1; }
+  .kicker { color: var(--leaf); }
+  .hero h1 { font-size: clamp(3.6rem, 10vw, 7.6rem); line-height: 0.95; margin: 14px 0 8px; color: var(--leaf-dd); }
+  .long { font-family: var(--f-head); font-style: italic; font-size: clamp(1.6rem, 3vw, 2.3rem); color: var(--leaf); }
+  .fac { margin-top: 8px; font-weight: 600; color: var(--earth-2); }
+  .tagline { margin-top: 16px; color: var(--ink-2); max-width: 32rem; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+  .btn { display: inline-flex; align-items: center; min-height: 48px; padding: 0 24px; border-radius: 999px; text-decoration: none; font-weight: 700; border: 1.5px solid var(--leaf); color: var(--leaf-d) !important; transition: background-color 0.25s, transform 0.25s var(--ease); }
+  .btn:hover { transform: translateY(-2px); background: var(--sage); }
+  .btn-solid { background: var(--leaf); color: #fff !important; }
+  .btn-solid:hover { background: var(--leaf-d); }
+  .hero-art { margin: 0; justify-self: center; display: grid; justify-items: center; gap: 14px; padding: 26px 26px 20px; background: #fffdf6; border: 1px solid var(--line); box-shadow: 0 20px 40px -24px rgb(58 47 42 / 0.5); rotate: -2deg; }
+  .specimen { display: grid; place-items: center; width: min(300px, 64vw); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, var(--sage), #f1f6ea 70%); box-shadow: inset 0 0 0 1px var(--line); }
+  .specimen img { width: 70%; aspect-ratio: 1; object-fit: contain; }
+  .hero-art figcaption { text-align: center; font-family: var(--f-head); font-size: 1.2rem; color: var(--earth); line-height: 1.4; }
+  .hero-art figcaption i { color: var(--leaf); }
+
+  /* ---------- sections ---------- */
+  .sec { max-width: 1180px; margin: 0 auto; padding: clamp(64px, 10vh, 100px) clamp(16px, 4vw, 48px); scroll-margin-top: 50px; }
+  .sec + .sec { border-top: 1px dashed var(--line); }
+  .sec-k { color: var(--leaf); }
+  .sec h2 { font-size: clamp(2.2rem, 4.6vw, 3.4rem); color: var(--leaf-dd); margin: 8px 0 24px; }
+  .lead { font-size: clamp(1.1rem, 1.6vw, 1.3rem); color: var(--ink-2); max-width: 48rem; }
+  .vm { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 24px; margin-top: 26px; }
+  .vm > div { padding: 22px; background: #fffdf6; border: 1px solid var(--line); border-radius: 18px; }
+  .vm h3 { color: var(--leaf-d); font-size: 1.5rem; }
+  .vm ol { margin: 0; padding-left: 20px; }
+  .parent { display: inline-block; margin-top: 30px; font-weight: 600; color: var(--leaf-d) !important; text-decoration: none; border-bottom: 2px solid var(--sprout); }
+
+  /* ---------- tree: branches and leaves ---------- */
+  .tree { position: relative; display: grid; justify-items: center; }
+  .tree-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; fill: none; stroke: var(--earth-2); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.55; }
+  .tree-lines .dot { fill: var(--leaf); stroke: none; }
+  .t-root, .pres, .dep { position: relative; z-index: 1; }
+  .t-root { padding: 14px 36px; border-radius: 999px; background: var(--leaf-dd); color: #fff; font-family: var(--f-head); font-size: 1.45rem; box-shadow: 0 0 0 5px var(--sage); }
+  .t-label { justify-self: start; margin-top: 24px; color: var(--leaf); }
+  .t-row { list-style: none; margin: 30px 0 0; padding: 0; width: 100%; display: grid; gap: 44px 16px; }
+  .t-pres { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pres { display: grid; place-items: center; text-align: center; min-height: 60px; padding: 10px; border-radius: 999px; background: var(--sage); border: 1.5px solid var(--sprout); font-weight: 700; color: var(--leaf-dd); }
+  .deps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dep { display: grid; align-content: start; gap: 4px; min-height: 116px; padding: 18px 20px; border-radius: 6px 26px 6px 26px; background: #fffdf6; border: 1px solid var(--line);
+    box-shadow: 0 12px 24px -20px rgb(58 47 42 / 0.55); transition: transform 0.3s var(--ease), box-shadow 0.3s, border-color 0.3s; }
+  .dep:hover { transform: translateY(-4px); border-color: var(--sprout); box-shadow: 0 18px 30px -18px rgb(29 107 56 / 0.45); }
+  .dep-leaf { position: absolute; top: 14px; right: 16px; width: 46px; rotate: -32deg; fill: var(--sprout); stroke: var(--leaf-d); stroke-width: 1.2; transition: rotate 0.4s var(--ease); }
+  .dep:hover .dep-leaf { rotate: -8deg; }
+  .dep-leaf .vein { fill: none; stroke: var(--leaf-d); }
+  .dep-no { color: var(--leaf); }
+  .dep b { font-family: var(--f-head); font-size: 1.7rem; line-height: 1.1; color: var(--leaf-dd); }
+  .dep-name, .dep-desc { font-size: 0.9rem; color: var(--ink-2); }
+
+  /* ---------- contact ---------- */
+  .contact-list { margin: 0; max-width: 48rem; border-top: 2px solid var(--leaf); }
+  .contact-list div { display: grid; grid-template-columns: 10rem minmax(0, 1fr); gap: 16px; padding: 14px 0; border-bottom: 1px dashed var(--line); }
+  .contact-list dd { margin: 0; }
+  .social { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+  .contact-list a { text-decoration: none; border-bottom: 2px solid var(--sprout); }
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 24px clamp(16px, 4vw, 48px); background: var(--earth); color: var(--cream-2); font-size: 0.92rem; }
+  .foot a { color: var(--sprout); text-decoration: none; }
+
+  /* ---------- intro ---------- */
+  .intro { position: fixed; z-index: 100; inset: 0; display: grid; place-items: center; overflow: hidden; background: #f7f3e6; transition: opacity 0.8s var(--ease); }
+  .intro[hidden] { display: none; }
+  .intro.done { opacity: 0; pointer-events: none; }
+  .intro-svg { width: min(90vw, 640px); height: min(76svh, 640px); margin-bottom: 8vh; overflow: visible; }
+  .soil { fill: #6b5a4c; }
+  .seed { fill: #3a2f2a; animation: sink 0.5s ease-in 0.1s both; }
+  .stem { fill: none; stroke: #2f8f4e; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1.2s cubic-bezier(0.4, 0, 0.3, 1) 0.45s forwards; }
+  .lf { fill: #8cc96a; stroke: #1d6b38; stroke-width: 1.4; transform-box: fill-box; transform-origin: left center; scale: 0; animation: grow 0.5s var(--ease) forwards; }
+  .l1 { animation-delay: 0.8s; } .l2 { animation-delay: 1.05s; } .l3 { animation-delay: 1.3s; }
+  .petal { fill: #fffdf6; stroke: #cfc8b0; stroke-width: 1.2; scale: 0; transform-box: fill-box; transform-origin: bottom center; animation: grow 0.55s var(--ease) calc(1.55s + var(--k) * 0.08s) forwards; }
+  .heart { fill: #2f8f4e; scale: 0; transform-box: fill-box; transform-origin: center; animation: grow 0.4s var(--ease) 1.95s forwards; }
+  .bloom { animation: fadeout 0.6s ease 2.6s forwards; }
+  .badge { opacity: 0; transform-box: fill-box; transform-origin: center; scale: 0.85; animation: badge 0.7s var(--ease) 2.45s forwards; filter: drop-shadow(0 16px 24px rgb(58 47 42 / 0.35)); }
+  .intro-title { position: absolute; left: 50%; bottom: 9vh; translate: -50% 0; display: grid; justify-items: center; gap: 2px; text-align: center; opacity: 0; animation: rise 0.7s var(--ease) 2.6s forwards; }
+  .intro-title span { font-family: var(--f-head); font-size: clamp(2.4rem, 7vw, 3.8rem); line-height: 1; color: #f7f3e6; }
+  .intro-title small { font-family: var(--f-head); font-style: italic; font-size: 1.1rem; color: #b8e09a; }
+  .intro-skip { position: absolute; right: 24px; top: 24px; background: none; border: 1.5px solid #2f8f4e; border-radius: 999px; color: #1d6b38; font-weight: 700; padding: 6px 16px; cursor: pointer; }
+  html.intro-on { overflow: hidden; }
+
+  @keyframes sink { from { transform: translateY(-120px); } }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @keyframes grow { to { scale: 1; } }
+  @keyframes fadeout { to { opacity: 0; } }
+  @keyframes badge { to { opacity: 1; scale: 1; } }
+  @keyframes rise { from { opacity: 0; translate: -50% 12px; } to { opacity: 1; translate: -50% 0; } }
+
+  @media (max-width: 799px) {
+    .nav nav { display: none; }
+    .home { margin-left: auto; }
+    .hero { grid-template-columns: minmax(0, 1fr); padding-top: 92px; gap: 26px; min-height: 0; }
+    .hero-art { order: -1; }
+    .vine { display: none; }
+    .t-pres, .deps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 10px; }
+    .pres { font-size: 0.88rem; border-radius: 18px; }
+    .dep { padding: 14px 12px; }
+    .dep-leaf { width: 34px; top: 10px; right: 10px; }
+    .dep b { font-size: 1.35rem; }
+    .contact-list div { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+
+<script>
+  import { mountTree } from '../../scripts/tree';
+  import { runIntro } from '../../scripts/intro';
+  const tree = document.querySelector<HTMLElement>('[data-tree]');
+  if (tree) mountTree(tree);
+  runIntro(4500);
+</script>

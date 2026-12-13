@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.astro/
+dist-*/
+
+# each LDF content folder is its own repo (birohmah/ldf-<slug>); clone them into content/ for local dev
+content/
